@@ -1,0 +1,15 @@
+{
+    "db": {
+        "host": "db",
+        "port": "5432",
+        "user": "user",
+        "password": "password",
+        "dbname": "oolio_db"
+    },
+    "server": {
+        "port": "8080"
+    },
+    "coupons": {
+        "dir": "/couponbase"
+    }
+}
