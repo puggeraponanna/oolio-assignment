@@ -31,12 +31,7 @@ func main() {
 	}
 
 	repo := repository.NewPostgresRepo(db)
-	couponService := services.NewCouponService(repo)
-
-	err = couponService.IngestCoupons(cfg.Coupons.Dir)
-	if err != nil {
-		log.Fatal("Could not ingest coupons", err)
-	}
+	couponService := services.NewCouponService(cfg.Coupons.Dir)
 
 	server := server.NewServer(repo, couponService)
 

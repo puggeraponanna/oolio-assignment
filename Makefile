@@ -18,3 +18,6 @@ devstack.down:
 test.unit:
 	go test -v ./... -coverprofile=coverage.out
 
+test.blackbox:
+	go test -v ./test/blackbox/...
+

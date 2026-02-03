@@ -10,9 +10,6 @@ type Repo interface {
 	ListProducts() ([]models.Product, error)
 	GetProduct(id string) (models.Product, error)
 	CreateOrder(order models.Order) error
-	GetCouponFileCount(code string) (int, error)
-	UpsertCoupon(code string, fileID int) error
-	CountCoupons() (int, error)
 }
 
 type PostgresRepo struct {
@@ -56,24 +53,4 @@ func (r *PostgresRepo) CreateOrder(order models.Order) error {
 	_, err = r.db.Exec("INSERT INTO orders (id, items, coupon_code) VALUES ($1, $2, $3)",
 		order.ID, itemsJSON, order.CouponCode)
 	return err
-}
-
-func (r *PostgresRepo) GetCouponFileCount(code string) (int, error) {
-	var count int
-	err := r.db.QueryRow("SELECT COUNT(DISTINCT file_id) FROM coupons WHERE code = $1", code).Scan(&count)
-	if err != nil {
-		return 0, err
-	}
-	return count, nil
-}
-
-func (r *PostgresRepo) UpsertCoupon(code string, fileID int) error {
-	_, err := r.db.Exec("INSERT INTO coupons (code, file_id) VALUES ($1, $2) ON CONFLICT (code, file_id) DO NOTHING", code, fileID)
-	return err
-}
-
-func (r *PostgresRepo) CountCoupons() (int, error) {
-	var count int
-	err := r.db.QueryRow("SELECT COUNT(1) FROM coupons").Scan(&count)
-	return count, err
 }

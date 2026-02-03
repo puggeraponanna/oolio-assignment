@@ -1,155 +1,75 @@
 package services_test
 
 import (
-	"database/sql"
 	"os"
 	"path/filepath"
 	"testing"
 
-	"oolio-assignment/mocks"
 	"oolio-assignment/services"
 
 	"github.com/stretchr/testify/assert"
 )
 
-func TestValidateCoupon(t *testing.T) {
+func TestCouponService(t *testing.T) {
+	os.MkdirAll("./tmp", 0755)
+	tempDir, err := os.MkdirTemp("./tmp", "coupons-test")
+	assert.NoError(t, err)
+	defer os.RemoveAll(tempDir)
+
+	file1 := filepath.Join(tempDir, "file1.txt")
+	os.WriteFile(file1, []byte("CODE12345\nCODE67890\nVALIDONLY1"), 0644)
+	file2 := filepath.Join(tempDir, "file2.txt")
+	os.WriteFile(file2, []byte("CODE12345\nVALIDONLY2"), 0644)
+
+	service := services.NewCouponService(tempDir)
+
 	tests := []struct {
 		name           string
 		code           string
-		mockCount      func(code string) (int, error)
 		expectedResult bool
-		expectedError  bool
 	}{
 		{
-			name:           "Code too short",
+			name:           "Valid: appearing in 2 files",
+			code:           "CODE12345",
+			expectedResult: true,
+		},
+		{
+			name:           "Invalid: appearing in only 1 file (file1)",
+			code:           "CODE67890",
+			expectedResult: false,
+		},
+		{
+			name:           "Invalid: appearing in only 1 file (file1 only)",
+			code:           "VALIDONLY1",
+			expectedResult: false,
+		},
+		{
+			name:           "Invalid: appearing in only 1 file (file2 only)",
+			code:           "VALIDONLY2",
+			expectedResult: false,
+		},
+		{
+			name:           "Invalid: short code",
 			code:           "SHORT",
 			expectedResult: false,
 		},
 		{
-			name:           "Code too long",
+			name:           "Invalid: long code",
 			code:           "WAYTOOLONGCODE",
 			expectedResult: false,
 		},
 		{
-			name: "Valid code found",
-			code: "VALIDCODE",
-			mockCount: func(code string) (int, error) {
-				return 2, nil
-			},
-			expectedResult: true,
-		},
-		{
-			name: "Valid code not found",
-			code: "NOTEXIST",
-			mockCount: func(code string) (int, error) {
-				return 0, nil
-			},
+			name:           "Invalid: non-existent code",
+			code:           "NONEXISTENT",
 			expectedResult: false,
 		},
-		{
-			name: "Repository error",
-			code: "MOCKERROR",
-			mockCount: func(code string) (int, error) {
-				return 0, sql.ErrConnDone
-			},
-			expectedError: true,
-		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			repo := &mocks.RepoMock{
-				GetCouponFileCountFunc: tt.mockCount,
-			}
-			service := services.NewCouponService(repo)
-
-			result, err := service.ValidateCoupon(tt.code)
-
-			if tt.expectedError {
-				assert.Error(t, err)
-			} else {
-				assert.NoError(t, err)
-				assert.Equal(t, tt.expectedResult, result)
-			}
-		})
-	}
-}
-
-func TestIngestCoupons(t *testing.T) {
-	tests := []struct {
-		name            string
-		mockCount       func() (int, error)
-		mockUpsert      func(code string, fileID int) error
-		setup           func(t *testing.T) (string, func())
-		expectedUpserts int
-		expectedError   bool
-	}{
-		{
-			name: "Already ingested",
-			mockCount: func() (int, error) {
-				return 100, nil
-			},
-			setup: func(t *testing.T) (string, func()) {
-				return "anydir", func() {}
-			},
-			expectedUpserts: 0,
-			expectedError:   false,
-		},
-		{
-			name: "Successful ingestion",
-			mockCount: func() (int, error) {
-				return 0, nil
-			},
-			mockUpsert: func(code string, fileID int) error {
-				return nil
-			},
-			setup: func(t *testing.T) (string, func()) {
-				os.MkdirAll("./tmp", 0755)
-				tempDir, err := os.MkdirTemp("./tmp", "coupons-test")
-				assert.NoError(t, err)
-
-				file1 := filepath.Join(tempDir, "file1.txt")
-				os.WriteFile(file1, []byte("CODE1\nCODE2"), 0644)
-				file2 := filepath.Join(tempDir, "file2.txt")
-				os.WriteFile(file2, []byte("CODE3"), 0644)
-
-				return tempDir, func() { os.RemoveAll(tempDir) }
-			},
-			expectedUpserts: 3,
-			expectedError:   false,
-		},
-		{
-			name: "Missing directory",
-			mockCount: func() (int, error) {
-				return 0, nil
-			},
-			setup: func(t *testing.T) (string, func()) {
-				return "invalid-dir-path", func() {}
-			},
-			expectedUpserts: 0,
-			expectedError:   true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			repo := &mocks.RepoMock{
-				CountCouponsFunc: tt.mockCount,
-				UpsertCouponFunc: tt.mockUpsert,
-			}
-			service := services.NewCouponService(repo)
-
-			dir, cleanup := tt.setup(t)
-			defer cleanup()
-
-			err := service.IngestCoupons(dir)
-
-			if tt.expectedError {
-				assert.Error(t, err)
-			} else {
-				assert.NoError(t, err)
-				assert.Equal(t, tt.expectedUpserts, len(repo.UpsertCouponCalls()))
-			}
+			actual, err := service.ValidateCoupon(tt.code)
+			assert.NoError(t, err)
+			assert.Equal(t, tt.expectedResult, actual)
 		})
 	}
 }
