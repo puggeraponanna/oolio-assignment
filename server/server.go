@@ -29,6 +29,9 @@ func (s *Server) Start(port string) {
 	mux.HandleFunc("GET /product/{id}", productHandler.GetProduct)
 	mux.HandleFunc("POST /order", orderHandler.PlaceOrder)
 
+	fileServer := http.FileServer(http.Dir("./public"))
+	mux.Handle("/", fileServer)
+
 	log.Println("Server starting on :", port)
 	if err := http.ListenAndServe(":"+port, mux); err != nil {
 		log.Fatal(err)

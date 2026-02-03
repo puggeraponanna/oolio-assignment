@@ -15,6 +15,7 @@ WORKDIR /root/
 
 COPY --from=builder /app/oolio-assignment .
 COPY --from=builder /app/config.json .
+COPY --from=builder /app/public ./public
 COPY --from=builder /app/couponbase /couponbase
 
 EXPOSE 8080
