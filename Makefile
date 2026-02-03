@@ -5,6 +5,9 @@ deps.mockgen:
 mocks.generate: deps.mockgen
 	rm -rf mocks/mock_*.go
 	go generate ./mocks
+
+coupons.get:
+	./scripts/download_coupons.sh
 	
 devstack.up:
 	docker-compose up -d
