@@ -73,3 +73,21 @@ func TestCouponService(t *testing.T) {
 		})
 	}
 }
+
+func BenchmarkValidateCoupon(b *testing.B) {
+	couponDir := "./couponbase"
+
+	if _, err := os.Stat(couponDir); os.IsNotExist(err) {
+		b.Skip("couponbase directory not found")
+	}
+
+	service := services.NewCouponService(couponDir)
+	b.ResetTimer()
+
+	for i := 0; i < b.N; i++ {
+		_, err := service.ValidateCoupon("SUPER100")
+		if err != nil {
+			b.Fatalf("validation failed: %v", err)
+		}
+	}
+}
