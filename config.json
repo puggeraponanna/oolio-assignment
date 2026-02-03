@@ -10,6 +10,7 @@
         "port": "8080"
     },
     "coupons": {
-        "dir": "/couponbase"
+        "dir": "/couponbase",
+        "badgerDir": "/badger_data"
     }
 }

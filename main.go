@@ -3,12 +3,14 @@ package main
 import (
 	"database/sql"
 	"log"
+	"os"
 
 	"oolio-assignment/config"
 	"oolio-assignment/repository"
 	"oolio-assignment/server"
 	"oolio-assignment/services"
 
+	"github.com/dgraph-io/badger/v4"
 	_ "github.com/lib/pq"
 )
 
@@ -30,8 +32,19 @@ func main() {
 		log.Fatal("Cannot connect to database:", err)
 	}
 
+	if err := os.MkdirAll(cfg.Coupons.BadgerDir, 0755); err != nil {
+		log.Fatal("Could not create badger directory:", err)
+	}
+	badgerDB, err := badger.Open(badger.DefaultOptions(cfg.Coupons.BadgerDir).WithLogger(nil))
+	if err != nil {
+		log.Fatal("Could not open badger database:", err)
+	}
+	defer badgerDB.Close()
+
 	repo := repository.NewPostgresRepo(db)
-	couponService := services.NewCouponService(cfg.Coupons.Dir)
+	couponService := services.NewCouponService(cfg.Coupons.Dir, badgerDB)
+
+	go couponService.StartBackgroundIngestion()
 
 	server := server.NewServer(repo, couponService)
 

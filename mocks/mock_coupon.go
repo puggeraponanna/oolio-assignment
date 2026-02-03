@@ -17,8 +17,8 @@ var _ CouponService = &CouponServiceMock{}
 //
 //		// make and configure a mocked CouponService
 //		mockedCouponService := &CouponServiceMock{
-//			IngestCouponsFunc: func(baseDir string) error {
-//				panic("mock out the IngestCoupons method")
+//			StartBackgroundIngestionFunc: func()  {
+//				panic("mock out the StartBackgroundIngestion method")
 //			},
 //			ValidateCouponFunc: func(code string) (bool, error) {
 //				panic("mock out the ValidateCoupon method")
@@ -30,18 +30,16 @@ var _ CouponService = &CouponServiceMock{}
 //
 //	}
 type CouponServiceMock struct {
-	// IngestCouponsFunc mocks the IngestCoupons method.
-	IngestCouponsFunc func(baseDir string) error
+	// StartBackgroundIngestionFunc mocks the StartBackgroundIngestion method.
+	StartBackgroundIngestionFunc func()
 
 	// ValidateCouponFunc mocks the ValidateCoupon method.
 	ValidateCouponFunc func(code string) (bool, error)
 
 	// calls tracks calls to the methods.
 	calls struct {
-		// IngestCoupons holds details about calls to the IngestCoupons method.
-		IngestCoupons []struct {
-			// BaseDir is the baseDir argument value.
-			BaseDir string
+		// StartBackgroundIngestion holds details about calls to the StartBackgroundIngestion method.
+		StartBackgroundIngestion []struct {
 		}
 		// ValidateCoupon holds details about calls to the ValidateCoupon method.
 		ValidateCoupon []struct {
@@ -49,39 +47,34 @@ type CouponServiceMock struct {
 			Code string
 		}
 	}
-	lockIngestCoupons  sync.RWMutex
-	lockValidateCoupon sync.RWMutex
+	lockStartBackgroundIngestion sync.RWMutex
+	lockValidateCoupon           sync.RWMutex
 }
 
-// IngestCoupons calls IngestCouponsFunc.
-func (mock *CouponServiceMock) IngestCoupons(baseDir string) error {
-	if mock.IngestCouponsFunc == nil {
-		panic("CouponServiceMock.IngestCouponsFunc: method is nil but CouponService.IngestCoupons was just called")
+// StartBackgroundIngestion calls StartBackgroundIngestionFunc.
+func (mock *CouponServiceMock) StartBackgroundIngestion() {
+	if mock.StartBackgroundIngestionFunc == nil {
+		panic("CouponServiceMock.StartBackgroundIngestionFunc: method is nil but CouponService.StartBackgroundIngestion was just called")
 	}
 	callInfo := struct {
-		BaseDir string
-	}{
-		BaseDir: baseDir,
-	}
-	mock.lockIngestCoupons.Lock()
-	mock.calls.IngestCoupons = append(mock.calls.IngestCoupons, callInfo)
-	mock.lockIngestCoupons.Unlock()
-	return mock.IngestCouponsFunc(baseDir)
+	}{}
+	mock.lockStartBackgroundIngestion.Lock()
+	mock.calls.StartBackgroundIngestion = append(mock.calls.StartBackgroundIngestion, callInfo)
+	mock.lockStartBackgroundIngestion.Unlock()
+	mock.StartBackgroundIngestionFunc()
 }
 
-// IngestCouponsCalls gets all the calls that were made to IngestCoupons.
+// StartBackgroundIngestionCalls gets all the calls that were made to StartBackgroundIngestion.
 // Check the length with:
 //
-//	len(mockedCouponService.IngestCouponsCalls())
-func (mock *CouponServiceMock) IngestCouponsCalls() []struct {
-	BaseDir string
+//	len(mockedCouponService.StartBackgroundIngestionCalls())
+func (mock *CouponServiceMock) StartBackgroundIngestionCalls() []struct {
 } {
 	var calls []struct {
-		BaseDir string
 	}
-	mock.lockIngestCoupons.RLock()
-	calls = mock.calls.IngestCoupons
-	mock.lockIngestCoupons.RUnlock()
+	mock.lockStartBackgroundIngestion.RLock()
+	calls = mock.calls.StartBackgroundIngestion
+	mock.lockStartBackgroundIngestion.RUnlock()
 	return calls
 }
 

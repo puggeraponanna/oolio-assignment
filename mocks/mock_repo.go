@@ -18,23 +18,14 @@ var _ Repo = &RepoMock{}
 //
 //		// make and configure a mocked Repo
 //		mockedRepo := &RepoMock{
-//			CountCouponsFunc: func() (int, error) {
-//				panic("mock out the CountCoupons method")
-//			},
 //			CreateOrderFunc: func(order models.Order) error {
 //				panic("mock out the CreateOrder method")
-//			},
-//			GetCouponFileCountFunc: func(code string) (int, error) {
-//				panic("mock out the GetCouponFileCount method")
 //			},
 //			GetProductFunc: func(id string) (models.Product, error) {
 //				panic("mock out the GetProduct method")
 //			},
 //			ListProductsFunc: func() ([]models.Product, error) {
 //				panic("mock out the ListProducts method")
-//			},
-//			UpsertCouponFunc: func(code string, fileID int) error {
-//				panic("mock out the UpsertCoupon method")
 //			},
 //		}
 //
@@ -43,14 +34,8 @@ var _ Repo = &RepoMock{}
 //
 //	}
 type RepoMock struct {
-	// CountCouponsFunc mocks the CountCoupons method.
-	CountCouponsFunc func() (int, error)
-
 	// CreateOrderFunc mocks the CreateOrder method.
 	CreateOrderFunc func(order models.Order) error
-
-	// GetCouponFileCountFunc mocks the GetCouponFileCount method.
-	GetCouponFileCountFunc func(code string) (int, error)
 
 	// GetProductFunc mocks the GetProduct method.
 	GetProductFunc func(id string) (models.Product, error)
@@ -58,23 +43,12 @@ type RepoMock struct {
 	// ListProductsFunc mocks the ListProducts method.
 	ListProductsFunc func() ([]models.Product, error)
 
-	// UpsertCouponFunc mocks the UpsertCoupon method.
-	UpsertCouponFunc func(code string, fileID int) error
-
 	// calls tracks calls to the methods.
 	calls struct {
-		// CountCoupons holds details about calls to the CountCoupons method.
-		CountCoupons []struct {
-		}
 		// CreateOrder holds details about calls to the CreateOrder method.
 		CreateOrder []struct {
 			// Order is the order argument value.
 			Order models.Order
-		}
-		// GetCouponFileCount holds details about calls to the GetCouponFileCount method.
-		GetCouponFileCount []struct {
-			// Code is the code argument value.
-			Code string
 		}
 		// GetProduct holds details about calls to the GetProduct method.
 		GetProduct []struct {
@@ -84,47 +58,10 @@ type RepoMock struct {
 		// ListProducts holds details about calls to the ListProducts method.
 		ListProducts []struct {
 		}
-		// UpsertCoupon holds details about calls to the UpsertCoupon method.
-		UpsertCoupon []struct {
-			// Code is the code argument value.
-			Code string
-			// FileID is the fileID argument value.
-			FileID int
-		}
 	}
-	lockCountCoupons       sync.RWMutex
-	lockCreateOrder        sync.RWMutex
-	lockGetCouponFileCount sync.RWMutex
-	lockGetProduct         sync.RWMutex
-	lockListProducts       sync.RWMutex
-	lockUpsertCoupon       sync.RWMutex
-}
-
-// CountCoupons calls CountCouponsFunc.
-func (mock *RepoMock) CountCoupons() (int, error) {
-	if mock.CountCouponsFunc == nil {
-		panic("RepoMock.CountCouponsFunc: method is nil but Repo.CountCoupons was just called")
-	}
-	callInfo := struct {
-	}{}
-	mock.lockCountCoupons.Lock()
-	mock.calls.CountCoupons = append(mock.calls.CountCoupons, callInfo)
-	mock.lockCountCoupons.Unlock()
-	return mock.CountCouponsFunc()
-}
-
-// CountCouponsCalls gets all the calls that were made to CountCoupons.
-// Check the length with:
-//
-//	len(mockedRepo.CountCouponsCalls())
-func (mock *RepoMock) CountCouponsCalls() []struct {
-} {
-	var calls []struct {
-	}
-	mock.lockCountCoupons.RLock()
-	calls = mock.calls.CountCoupons
-	mock.lockCountCoupons.RUnlock()
-	return calls
+	lockCreateOrder  sync.RWMutex
+	lockGetProduct   sync.RWMutex
+	lockListProducts sync.RWMutex
 }
 
 // CreateOrder calls CreateOrderFunc.
@@ -156,38 +93,6 @@ func (mock *RepoMock) CreateOrderCalls() []struct {
 	mock.lockCreateOrder.RLock()
 	calls = mock.calls.CreateOrder
 	mock.lockCreateOrder.RUnlock()
-	return calls
-}
-
-// GetCouponFileCount calls GetCouponFileCountFunc.
-func (mock *RepoMock) GetCouponFileCount(code string) (int, error) {
-	if mock.GetCouponFileCountFunc == nil {
-		panic("RepoMock.GetCouponFileCountFunc: method is nil but Repo.GetCouponFileCount was just called")
-	}
-	callInfo := struct {
-		Code string
-	}{
-		Code: code,
-	}
-	mock.lockGetCouponFileCount.Lock()
-	mock.calls.GetCouponFileCount = append(mock.calls.GetCouponFileCount, callInfo)
-	mock.lockGetCouponFileCount.Unlock()
-	return mock.GetCouponFileCountFunc(code)
-}
-
-// GetCouponFileCountCalls gets all the calls that were made to GetCouponFileCount.
-// Check the length with:
-//
-//	len(mockedRepo.GetCouponFileCountCalls())
-func (mock *RepoMock) GetCouponFileCountCalls() []struct {
-	Code string
-} {
-	var calls []struct {
-		Code string
-	}
-	mock.lockGetCouponFileCount.RLock()
-	calls = mock.calls.GetCouponFileCount
-	mock.lockGetCouponFileCount.RUnlock()
 	return calls
 }
 
@@ -247,41 +152,5 @@ func (mock *RepoMock) ListProductsCalls() []struct {
 	mock.lockListProducts.RLock()
 	calls = mock.calls.ListProducts
 	mock.lockListProducts.RUnlock()
-	return calls
-}
-
-// UpsertCoupon calls UpsertCouponFunc.
-func (mock *RepoMock) UpsertCoupon(code string, fileID int) error {
-	if mock.UpsertCouponFunc == nil {
-		panic("RepoMock.UpsertCouponFunc: method is nil but Repo.UpsertCoupon was just called")
-	}
-	callInfo := struct {
-		Code   string
-		FileID int
-	}{
-		Code:   code,
-		FileID: fileID,
-	}
-	mock.lockUpsertCoupon.Lock()
-	mock.calls.UpsertCoupon = append(mock.calls.UpsertCoupon, callInfo)
-	mock.lockUpsertCoupon.Unlock()
-	return mock.UpsertCouponFunc(code, fileID)
-}
-
-// UpsertCouponCalls gets all the calls that were made to UpsertCoupon.
-// Check the length with:
-//
-//	len(mockedRepo.UpsertCouponCalls())
-func (mock *RepoMock) UpsertCouponCalls() []struct {
-	Code   string
-	FileID int
-} {
-	var calls []struct {
-		Code   string
-		FileID int
-	}
-	mock.lockUpsertCoupon.RLock()
-	calls = mock.calls.UpsertCoupon
-	mock.lockUpsertCoupon.RUnlock()
 	return calls
 }

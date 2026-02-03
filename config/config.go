@@ -25,7 +25,8 @@ type ServerConfig struct {
 }
 
 type CouponConfig struct {
-	Dir string `json:"dir"`
+	Dir       string `json:"dir"`
+	BadgerDir string `json:"badgerDir"`
 }
 
 func LoadFromFile(path string) (*Config, error) {

@@ -133,3 +133,4 @@ coverage.out
 tmp/
 postgres_data/
 couponbase/
+badger_data/
