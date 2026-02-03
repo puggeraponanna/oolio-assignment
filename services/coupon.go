@@ -65,22 +65,29 @@ func (s *couponService) ingestFile(path string, fileID int) error {
 	scanner := bufio.NewScanner(file)
 	batchSize := 10000
 	var batch []string
+	batchNumber := 0
+	totalProcessed := 0
 
 	for scanner.Scan() {
 		code := strings.TrimSpace(scanner.Text())
 		batch = append(batch, code)
+		totalProcessed++
 
 		if len(batch) >= batchSize {
+			batchNumber++
 			err := s.processBatch(batch, fileID)
 			if err != nil {
 				return err
 			}
+			log.Printf("[%s] Processed batch %d (Total count: %d)", filepath.Base(path), batchNumber, totalProcessed)
 			batch = nil
 		}
 	}
 
 	if len(batch) > 0 {
+		batchNumber++
 		s.processBatch(batch, fileID)
+		log.Printf("[%s] Processed final batch %d (Total count: %d)", filepath.Base(path), batchNumber, totalProcessed)
 	}
 
 	if err := scanner.Err(); err != nil {
